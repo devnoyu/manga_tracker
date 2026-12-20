@@ -103,10 +103,9 @@ function parseMangaTitleChapter(input, hostname = "") {
 }
 
 (() => {
-    // Prevent duplicate scans in the same document.
-    if (window.__mangaTrackerScanned) return;
-    window.__mangaTrackerScanned = true;
     const url = location.href
+    if (window.prev_url && window.prev_url == url) return
+    window.prev_url = url;
     const doc_title = document.title
     const titleChapter = parseMangaTitleChapter(doc_title)
     if (!titleChapter["chapter"] || titleChapter["chapter"] == "") return

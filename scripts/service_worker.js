@@ -1,26 +1,17 @@
 import { saveMangaRecord } from './store_manga.js'
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (message.type !== "MANGA_TRACKER_DOM_RESULT") {
-        return;
-    }
+    if (message.type !== "MANGA_TRACKER_DOM_RESULT") return;
 
     const { pageUrl, documentTitle, title, chapter } = message.payload;
-
-    console.log("Page URL:", pageUrl);
-    console.log("Document title:", documentTitle);
-    console.log("Manga title:", title)
-    console.log("Chapter:", chapter);
 
     if (!chapter && !title) {
         sendResponse({ success: false });
         return;
     }
 
-    // Continue with your storage/API processing here.
     (async () => {
             try {
-                const { pageUrl, documentTitle, title, chapter } = message.payload
                 const site = pageUrl.split("\\")[0]
                 const record = {
                     title: title,
@@ -48,8 +39,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 });
             }
         })();
-
-    // Keep the message channel open for the asynchronous response.
     return true;
 });
 
@@ -60,7 +49,8 @@ async function scanTab(tabId) {
             files: ["scripts/scanner.js"]
         });
     } catch (error) {
-        console.log("Manga Tracker: Scanner injection failed", error);
+        if (error == "Error: Cannot access a chrome:// URL") return // Known Error, it's fine lol
+        console.error("Manga Tracker: Scanner injection failed", error);
     }
 }
 
@@ -82,13 +72,12 @@ chrome.runtime.onStartup.addListener(async () => {
     }
 });
 
-// User switches to another tab.
 chrome.tabs.onActivated.addListener(({ tabId }) => {
     scanTab(tabId);
 });
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-    if (changeInfo) {
+    if (changeInfo.status == "complete") {
         scanTab(tabId);
     }
 });

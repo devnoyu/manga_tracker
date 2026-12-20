@@ -14,6 +14,5 @@ export async function saveMangaRecord(record) {
             };  
             await chrome.storage.local.set({ manga: manga });
         }
-        console.log()
     }
 }
