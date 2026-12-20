@@ -2,10 +2,10 @@ local storage should have this for manga
 Manga Record is:
 {
     title: title,
+    chapterRead: chapter,
     pageTitle: documentTitle,
     siteName: site,
     mangaUrl: pageUrl,
-    chapterRead: chapter,
     lastVisited: Date.now()
 }
 

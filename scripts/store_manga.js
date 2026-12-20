@@ -7,25 +7,13 @@ export async function saveMangaRecord(record) {
         manga.push(record);
     } else {
         const previous = manga[index];
-        let lastestChapter, lastestMangaUrl, lastestSiteName;
-        // Record is an earlier chapter
-        if ((record.chapterRead < previous.chapterRead)) {
-            lastestSiteName = previous.siteName
-            lastestChapter = previous.chapterRead
-            lastestMangaUrl = previous.mangaUrl
-        } else {
-            lastestSiteName = record.siteName
-            lastestChapter = record.chapterRead
-            lastestMangaUrl = record.mangaUrl
+        if (Number(record.chapterRead) > Number(previous.chapterRead)) {
+            manga[index] = {
+                ...record,
+                lastVisited: Date.now()
+            };  
+            await chrome.storage.local.set({ manga: manga });
         }
-         
-        manga[index] = {
-            ...previous, // Keeps title and pagetitle the same
-            siteName: lastestSiteName,
-            chapterRead: lastestChapter,
-            mangaUrl: lastestMangaUrl,
-            lastVisited: Date.now()
-        };
+        console.log()
     }
-    const res = await chrome.storage.local.set({ manga: manga });
 }

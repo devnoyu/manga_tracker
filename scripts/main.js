@@ -13,19 +13,14 @@ document.addEventListener("DOMContentLoaded", () => {
             messageOutput.textContent = "No manga data stored.";
             return;
         }
-
         messageOutput.textContent = JSON.stringify(data, null, 2);
     }
 
     // Get the existing manga data when main.js loads.
     async function loadMangaData() {
         try {
-            console.log("[Manga Tracker] Loading stored manga data...");
-
             const result = await chrome.storage.local.get("manga");
-
             console.log("[Manga Tracker] Initial storage:", result);
-
             updateMessageOutput(result.manga);
 
         } catch (error) {

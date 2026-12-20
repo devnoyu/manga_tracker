@@ -13,7 +13,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     console.log("Chapter:", chapter);
 
     if (!chapter && !title) {
-        console.log("No manga information found.");
         sendResponse({ success: false });
         return;
     }
@@ -21,7 +20,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     // Continue with your storage/API processing here.
     (async () => {
             try {
-                console.log(`Calling save`)
                 const { pageUrl, documentTitle, title, chapter } = message.payload
                 const site = pageUrl.split("\\")[0]
                 const record = {
@@ -66,7 +64,13 @@ async function scanTab(tabId) {
     }
 }
 
-// Detect the active tab's initial state when Chrome starts.
+/**
+ * 
+ * 
+ * CHROME LISTENERS FOR WHEN BROWSER CHANGES / UPDATES / ETC
+ * 
+ */
+
 chrome.runtime.onStartup.addListener(async () => {
     const tabs = await chrome.tabs.query({
         active: true,
@@ -76,15 +80,6 @@ chrome.runtime.onStartup.addListener(async () => {
     if (tabs.length > 0) {
         scanTab(tabs[0].id);
     }
-
-    try {
-        await chrome.scripting.executeScript({
-            target: { tabId },
-            files: ["scripts/main.js", "scripts/listener.js, scripts/store_manga.js"]
-        });
-    } catch (error) {
-        console.log("Manga Tracker: Scanner injection failed", error);
-    }
 });
 
 // User switches to another tab.
@@ -93,5 +88,7 @@ chrome.tabs.onActivated.addListener(({ tabId }) => {
 });
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-  scanTab(tabId);
+    if (changeInfo) {
+        scanTab(tabId);
+    }
 });
