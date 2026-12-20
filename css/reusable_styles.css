@@ -1,0 +1,149 @@
+/* 
+====================================================
+DISPLAY
+====================================================
+*/
+
+.flex {
+    display: flex;
+}
+
+.row {
+    display: flex;
+    flex-direction: row;
+    gap: 16px;           
+}
+
+.col {
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* 
+====================================================
+MARGINS
+====================================================
+*/
+
+.m-0{
+  margin: 0px;
+}
+
+.m-auto {
+    margin: auto;
+}
+
+.m-y {
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+.m-t {
+    margin-top: auto;
+}
+
+.m-b {
+    margin-bottom: auto;
+}
+
+
+
+/* 
+====================================================
+PADDING
+====================================================
+*/
+
+.p-0 {
+  padding: 0px;
+}
+
+.p-auto {
+    padding: auto;
+}
+
+
+/* 
+====================================================
+BORDERS
+====================================================
+*/
+
+.border-round {
+  border-radius: 10px;
+}
+
+.border-solid-bottom {
+  border-bottom: solid;
+  border-color: var(--grey);
+}
+
+.border-solid-grey {
+  border-color: var(--grey);
+  border: solid;
+}
+
+.border-w {
+  border-width: 2px;
+}
+
+/* 
+====================================================
+TOGGLE
+====================================================
+
+Source - https://stackoverflow.com/a/79274945
+Posted by Naeem Akhtar, modified by community. See post 'Timeline' for change history
+Retrieved 2026-12-19, License - CC BY-SA 4.0
+*/
+
+.toggle {
+  position: relative;
+  display: inline-block;
+  width: 45px;
+  height: 30px;
+}
+
+.toggle input {
+  display: none;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #060;
+  transition: 0.4s;
+  border-radius: 34px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 22px;
+  bottom: 5px;
+  background-color: #FFF;
+  transition: 0.4s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: #333;
+}
+
+input:checked + .slider:before {
+  transform: translateX(-19px);
+}
+
+.oswald-font {
+  font-family: "Oswald", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+}

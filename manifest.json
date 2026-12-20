@@ -1,0 +1,18 @@
+{
+  "name": "Manga Tracker",
+  "description": "Manga Tracking Extension",
+  "version": "1.0",
+  "manifest_version": 3,
+  "permissions": 
+    ["scripting", 
+    "activeTab", 
+    "storage"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "main.html",
+    "default_icon": "res/img/save_logo.jpg"
+  },
+  "background": {
+    "service_worker": "scripts/service_worker.js"
+  }
+}

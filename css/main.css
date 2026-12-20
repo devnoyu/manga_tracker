@@ -1,0 +1,86 @@
+@import "reusable_styles.css";
+
+:root {
+  --purple: #c84dc8;
+  --black: #000000;
+  --dark-purple: #100E16;
+  --grey: #312B3C;
+
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, var(--dark-purple));
+  --text: light-dark(var(--dark-purple), #f5f5f5);
+  --accent: light-dark(#0066cc, #66b2ff);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html, body {
+  width: 400px;
+  height: 500px;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--text);
+
+  font-family: "Oswald", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+} 
+  
+.header-content {
+    justify-content: space-between;
+    height: 10vh;
+    padding: 5px;
+    /* background-color: #000000; */
+}
+
+.open_book {
+    background-color: var(--purple);
+    margin-left: 0px;
+    margin-right: 0px;
+    height: 45px;
+    width: 45px;
+}
+
+.header-text h2{
+  margin-top: 3px;
+  width: 30px;
+}
+
+
+/* 
+====================================================
+COLORS
+====================================================
+*/
+
+.purple {
+  color: var(--purple);
+}
+
+.dark-purple{
+  color: var(--dark-purple);
+}
+
+.black {
+  color: var(--black);
+}
+
+.bg-purple {
+  background-color: var(--purple);
+}
+
+.bg-dark-purple {
+  background-color: var(--dark-purple);
+}
+
+.bg-black {
+  background-color: var(--black);
+}
