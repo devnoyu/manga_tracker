@@ -59,6 +59,10 @@ PADDING
   padding: 0px;
 }
 
+.p-5{
+  padding: 5px;
+}
+
 .p-auto {
     padding: auto;
 }

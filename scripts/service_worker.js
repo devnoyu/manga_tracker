@@ -1,23 +1,55 @@
+import { saveMangaRecord } from './store_manga.js'
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.type !== "MANGA_TRACKER_DOM_RESULT") {
         return;
     }
 
-    const { pageUrl, documentTitle, queryTitle, ch_node, titles, text } = message.payload;
+    const { pageUrl, documentTitle, title, chapter } = message.payload;
 
     console.log("Page URL:", pageUrl);
     console.log("Document title:", documentTitle);
-    console.log("Query title:", queryTitle)
-    console.log("DOM extraction:", [ch_node, titles, text]);
+    console.log("Manga title:", title)
+    console.log("Chapter:", chapter);
 
-    if (!ch_node && !titles) {
+    if (!chapter && !title) {
         console.log("No manga information found.");
         sendResponse({ success: false });
         return;
     }
 
     // Continue with your storage/API processing here.
-    
+    (async () => {
+            try {
+                console.log(`Calling save`)
+                const { pageUrl, documentTitle, title, chapter } = message.payload
+                const site = pageUrl.split("\\")[0]
+                const record = {
+                    title: title,
+                    pageTitle: documentTitle,
+                    siteName: site,
+                    mangaUrl: pageUrl,
+                    chapterRead: chapter,
+                    lastVisited: Date.now()
+                }
+                await saveMangaRecord(record);
+
+                sendResponse({
+                    success: true,
+                    manga: record
+                });
+            } catch (error) {
+                console.error(
+                    "[Manga Tracker] Detection failed:",
+                    error
+                );
+
+                sendResponse({
+                    success: false,
+                    error: error.message
+                });
+            }
+        })();
 
     // Keep the message channel open for the asynchronous response.
     return true;
@@ -30,7 +62,7 @@ async function scanTab(tabId) {
             files: ["scripts/scanner.js"]
         });
     } catch (error) {
-        console.error("Manga Tracker: Scanner injection failed", error);
+        console.log("Manga Tracker: Scanner injection failed", error);
     }
 }
 
@@ -48,10 +80,10 @@ chrome.runtime.onStartup.addListener(async () => {
     try {
         await chrome.scripting.executeScript({
             target: { tabId },
-            files: ["scripts/main.js", "scripts/listener.js"]
+            files: ["scripts/main.js", "scripts/listener.js, scripts/store_manga.js"]
         });
     } catch (error) {
-        console.error("Manga Tracker: Scanner injection failed", error);
+        console.log("Manga Tracker: Scanner injection failed", error);
     }
 });
 
