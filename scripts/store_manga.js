@@ -5,6 +5,7 @@ export async function saveMangaRecord(record) {
     );
     if (index === -1) {
         manga.push(record);
+        console.log('Push new record', record, manga)
     } else {
         const previous = manga[index];
         if (Number(record.chapterRead) > Number(previous.chapterRead)) {
@@ -12,7 +13,7 @@ export async function saveMangaRecord(record) {
                 ...record,
                 lastVisited: Date.now()
             };  
-            await chrome.storage.local.set({ manga: manga });
         }
     }
+    await chrome.storage.local.set({ manga: manga });
 }
