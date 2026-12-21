@@ -30,6 +30,10 @@ MARGINS
   margin: 0px;
 }
 
+.m-2 {
+  margin: 2px;
+}
+
 .m-auto {
     margin: auto;
 }
@@ -78,14 +82,20 @@ BORDERS
   border-radius: 10px;
 }
 
+.border-top-round {
+  border-radius: 10px 10px 0px 0px;
+}
+
+.border-bot-round {
+  border-radius: 0px 0px 10px 10px;
+}
+
 .border-solid-bottom {
-  border-bottom: solid;
-  border-color: var(--grey);
+  border-bottom: solid var(--grey);
 }
 
 .border-solid-grey {
-  border-color: var(--grey);
-  border: solid;
+  border: solid var(--grey);
 }
 
 .border-w {

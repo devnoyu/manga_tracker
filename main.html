@@ -4,9 +4,9 @@
     <script type="module" src="scripts/main.js"></script>
     <link rel="stylesheet" href="css/main.css">
   </header>
-  <body class="">
+  <body class="border-round">
     <div class="header m-0">
-      <div class="header-content row border-w border-solid-bottom">
+      <div class="header-content row border-w border-solid-bottom border-top-round">
         <div class="header-left row">
           <div class="book-div m-y">
             <img class="open_book border-round" src="res/img/open_book.png" />
@@ -26,20 +26,17 @@
     </div>
     <div id="content" class="content p-5">
       <div class="reading-list">
-        
-      </div>
+        <h3 class="m-2">Reading List</h3>
+        <div id="manga-list" class="manga-list border-round border-solid-grey">
+            <p>Loading manga...</p>
+        </div>
+    </div>
       <div class="track-sites">
         
       </div>
     </div>
-    <div class="footer p-5">
+    <div class="footer p-5 border-bot-round">
       
     </div>
-    <div id="message-container p-5">
-        <h3>Message Payload</h3>
-        <pre id="message-output">Waiting for messages...</pre>
-    </div>
-
-    <script src="scripts/main.js"></script>
   </body>
 </html>

@@ -1,37 +1,133 @@
+
 document.addEventListener("DOMContentLoaded", () => {
-    const messageOutput = document.getElementById("message-output");
+    const mangaList = document.getElementById("manga-list");
     
-    if (!messageOutput) {
-        console.error("[Manga Tracker] message-output element not found.");
+    if (!mangaList) {
+        console.error("[Manga Tracker] manga-list element not found.");
         return;
     }
     
-    // Display data in the HTML element.
-    function updateMessageOutput(data) {
-        if (!data) {
-            messageOutput.textContent = "No manga data stored.";
+    // Create and display the manga list.
+    function updateMangaList(manga) {
+        mangaList.replaceChildren();
+        
+        if (!Array.isArray(manga) || manga.length === 0) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.textContent = "No manga currently tracked.";
+            mangaList.appendChild(emptyMessage);
             return;
         }
-        messageOutput.textContent = JSON.stringify(data, null, 2);
+        
+        manga.forEach((record, idx) => {
+            const chapterNum = record.chapterRead ?? "Unknown";
+            
+            // Create clickable manga item.
+            const mangaItem = document.createElement("a");
+            mangaItem.classList.add("manga-item");
+            mangaItem.target = "_blank";
+            mangaItem.rel = "noopener noreferrer";
+            
+            // Only allow valid HTTP/HTTPS manga URLs.
+            try {
+                const url = new URL(record.mangaUrl);
+                
+                if (url.protocol === "http:" || url.protocol === "https:") {
+                    mangaItem.href = url.href;
+                }
+            } catch (error) {
+                console.warn("[Manga Tracker] Invalid manga URL:", record.mangaUrl);
+            }
+            
+            if (idx == 0) {
+                mangaItem.classList.add("border-top-round", "border-solid-bottom");
+            } else if (idx == manga.length - 1) {
+                mangaItem.classList.add("border-bot-round");
+            } else {
+                mangaItem.classList.add("border-solid-bottom");
+            }
+            
+            // Title and chapter container.
+            const titleRow = document.createElement("h3");
+            titleRow.classList.add("manga-title-row");
+            
+            const title = document.createElement("span");
+            title.classList.add("manga-title");
+            title.textContent = record.title || "Unknown Manga";
+            title.title = title.textContent;
+            
+            const chapter = document.createElement("span");
+            chapter.classList.add("manga-chapter");
+            chapter.textContent = `| Ch. ${chapterNum}`;
+            
+            // Arrow at the far right.
+            const arrow = document.createElement("span");
+            arrow.classList.add("manga-arrow");
+            arrow.textContent = "→";
+            arrow.setAttribute("aria-hidden", "true");
+            
+            titleRow.append(title, chapter, arrow);
+            
+            // Site and read date container.
+            const metadata = document.createElement("div");
+            metadata.classList.add("manga-metadata");
+            
+            // Extract just the domain name.
+            const site = document.createElement("span");
+            
+            let domain = "Unknown";
+            
+            try {
+                domain = new URL(record.mangaUrl).hostname.replace(/^www\./, "");
+            } catch (error) {
+                domain = record.siteName || "Unknown";
+            }
+            
+            site.textContent = `Site: ${domain}`;
+            
+            // Format last visited as MM/DD/YY.
+            const readDate = document.createElement("span");
+            
+            if (record.lastVisited) {
+                const date = new Date(record.lastVisited);
+                
+                const formattedDate = [
+                    String(date.getMonth() + 1).padStart(2, "0"),
+                    String(date.getDate()).padStart(2, "0"),
+                    String(date.getFullYear()).slice(-2)
+                ].join("/");
+                
+                readDate.textContent = `Read: ${formattedDate}`;
+            } else {
+                readDate.textContent = "Read: Unknown";
+            }
+            
+            metadata.append(site, readDate);
+            
+            mangaItem.append(
+                titleRow,
+                metadata
+            );
+            
+            mangaList.appendChild(mangaItem);
+        });
     }
-
-    // Get the existing manga data when main.js loads.
+    
+    // Load existing manga data.
     async function loadMangaData() {
         try {
             const result = await chrome.storage.local.get("manga");
-            updateMessageOutput(result.manga);
-            
+            updateMangaList(result.manga);
         } catch (error) {
             console.error("[Manga Tracker] Failed to load storage:", error);
-            messageOutput.textContent = "Error loading manga data.";
         }
     }
-
+    
+    // Listen for manga storage updates.
+    chrome.storage.onChanged.addListener((changes, areaName) => {
+        if (areaName !== "local" || !changes.manga) return;
+        
+        updateMangaList(changes.manga.newValue);
+    });
+    
     loadMangaData();
-});
-
-chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName !== "local") return;
-    if (!changes.manga) return;
-    updateMessageOutput(changes.manga.newValue);
 });
