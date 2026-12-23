@@ -1,11 +1,8 @@
-
+// MANGA RELATED CODE
 document.addEventListener("DOMContentLoaded", () => {
     const mangaList = document.getElementById("manga-list");
-    
-    if (!mangaList) {
-        console.error("[Manga Tracker] manga-list element not found.");
-        return;
-    }
+
+    if (!mangaList) return;
     
     // Create and display the manga list.
     function updateMangaList(manga) {
@@ -18,6 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
         
+        // Create the manga itm and all it's contents
         manga.forEach((record, idx) => {
             const chapterNum = record.chapterRead ?? "Unknown";
             
@@ -131,3 +129,21 @@ document.addEventListener("DOMContentLoaded", () => {
     
     loadMangaData();
 });
+
+// BUTTON RELATED CODE
+document.addEventListener("DOMContentLoaded", () => {
+    const toggleScanBtn = document.getElementById("scanBtnToggle");
+    
+    toggleScanBtn.addEventListener('click', async () => {
+        const { mangaTrackerAutoScanOn = true } = await chrome.storage.local.get(['mangaTrackerAutoScanOn']);
+        const newState = !mangaTrackerAutoScanOn;
+
+        await chrome.storage.local.set({ mangaTrackerAutoScanOn: newState })
+            .catch(err => console.log("Manga Tracker: Auto Scan toggle setting issue", err));
+
+        await chrome.runtime.sendMessage({
+            type: "MANGA_TRACKER_TOGGLE_AUTO_SCAN"
+        }).catch(err => console.log("Manga Tracker: Auto Scan toggle sending message issue", err));
+        console.log(`Toggle: `,newState)
+    });
+})
