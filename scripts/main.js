@@ -1,7 +1,6 @@
 // MANGA RELATED CODE
 document.addEventListener("DOMContentLoaded", () => {
     const mangaList = document.getElementById("manga-list");
-
     if (!mangaList) return;
     
     // Create and display the manga list.
@@ -144,6 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
         await chrome.runtime.sendMessage({
             type: "MANGA_TRACKER_TOGGLE_AUTO_SCAN"
         }).catch(err => console.log("Manga Tracker: Auto Scan toggle sending message issue", err));
-        console.log(`Toggle: `,newState)
+        
+        if(newState) await chrome.runtime.sendMessage({type: "MANGA_TRACKER_RUN_SCAN"})
     });
 })
