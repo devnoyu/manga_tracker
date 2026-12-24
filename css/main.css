@@ -122,16 +122,6 @@ MANGA LIST
     background: rgba(128, 128, 128, 0.1);
 }
 
-.manga-item:hover .manga-arrow {
-    transform: translateX(4px);
-}
-
-.manga-arrow {
-    flex: 0 0 auto;
-    margin-left: auto;
-    font-size: 20px;
-    transition: transform 0.2s ease;
-}
 /* 
 ====================================================
 COLORS
@@ -160,4 +150,23 @@ COLORS
 
 .bg-black {
   background-color: var(--black);
+}
+
+/*
+
+ICONS
+
+*/
+
+.manga-arrow {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin-left: auto;
+    object-fit: contain;
+    transition: transform 0.2s ease;
+}
+
+.manga-item:hover .manga-arrow {
+  transform: translateX(4px) translateY(-4px);
 }

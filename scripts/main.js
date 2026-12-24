@@ -57,10 +57,10 @@ document.addEventListener("DOMContentLoaded", () => {
             chapter.textContent = `| Ch. ${chapterNum}`;
             
             // Arrow at the far right.
-            const arrow = document.createElement("span");
+            const arrow = document.createElement("img");
             arrow.classList.add("manga-arrow");
-            arrow.textContent = "→";
-            arrow.setAttribute("aria-hidden", "true");
+            arrow.src = chrome.runtime.getURL("res/icons/external-link-svgrepo-com.svg");
+            arrow.alt = "Open manga";
             
             titleRow.append(title, chapter, arrow);
             
