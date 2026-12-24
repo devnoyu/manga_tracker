@@ -7,6 +7,9 @@
     ["scripting", 
     "activeTab", 
     "storage"],
+  "host_permissions": [
+    "*://*/*"
+  ],
   "action": {
     "default_popup": "main.html",
     "default_icon": "res/img/save_logo.jpg"
