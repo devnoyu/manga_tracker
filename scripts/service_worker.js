@@ -1,6 +1,5 @@
 import { saveMangaRecord } from './store_manga.js'
 
-var activeScan = true;
 var currTabId;
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -46,17 +45,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (message.type == "MANGA_TRACKER_TOGGLE_AUTO_SCAN") {
-        activeScan = !activeScan
-        sendResponse({
-                    success: true,
-                    activeScan: activeScan
-                });
-    }
-    return true;
-})
-
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.type == "MANGA_TRACKER_RUN_SCAN") {
         scanTab(currTabId)
     }
@@ -64,7 +52,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 async function scanTab(tabId) {
     try {
-        if (!activeScan) return; 
+        const { mangaTrackerAutoScanOn } = await chrome.storage.local.get(['mangaTrackerAutoScanOn']);
+        if (!mangaTrackerAutoScanOn || !tabId) return; 
         await chrome.scripting.executeScript({
             target: { tabId },
             files: ["scripts/scanner.js"]

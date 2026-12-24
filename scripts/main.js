@@ -129,21 +129,42 @@ document.addEventListener("DOMContentLoaded", () => {
     loadMangaData();
 });
 
-// BUTTON RELATED CODE
-document.addEventListener("DOMContentLoaded", () => {
+// AUTO-SCAN TOGGLE
+document.addEventListener("DOMContentLoaded", async () => {
     const toggleScanBtn = document.getElementById("scanBtnToggle");
-    
-    toggleScanBtn.addEventListener('click', async () => {
-        const { mangaTrackerAutoScanOn = true } = await chrome.storage.local.get(['mangaTrackerAutoScanOn']);
-        const newState = !mangaTrackerAutoScanOn;
+    const STORAGE_KEY = "mangaTrackerAutoScanOn";
+    if (!toggleScanBtn) return;
 
-        await chrome.storage.local.set({ mangaTrackerAutoScanOn: newState })
-            .catch(err => console.log("Manga Tracker: Auto Scan toggle setting issue", err));
+    try {
+        const result = await chrome.storage.local.get({
+            [STORAGE_KEY]: true
+        });
+        toggleScanBtn.checked = result[STORAGE_KEY];
+        console.log("Auto Scan loaded:", toggleScanBtn.checked);
+    } catch (error) {
+        console.error("Failed to load Auto Scan:", error);
+        return;
+    }
 
-        await chrome.runtime.sendMessage({
-            type: "MANGA_TRACKER_TOGGLE_AUTO_SCAN"
-        }).catch(err => console.log("Manga Tracker: Auto Scan toggle sending message issue", err));
-        
-        if(newState) await chrome.runtime.sendMessage({type: "MANGA_TRACKER_RUN_SCAN"})
+    // Listen for changes
+    toggleScanBtn.addEventListener("change", async () => {
+        const newState = toggleScanBtn.checked;
+        try {
+            // Save the actual checkbox state
+            await chrome.storage.local.set({
+                [STORAGE_KEY]: newState
+            });
+            console.log("Auto Scan saved:", newState);
+            try {
+                await chrome.runtime.sendMessage({
+                    type: "MANGA_TRACKER_TOGGLE_AUTO_SCAN",
+                    enabled: newState
+                });
+            } catch (error) {
+                console.warn("Auto Scan message failed:", error);
+            }
+        } catch (error) {
+            console.error("Failed to save Auto Scan:", error);
+        }
     });
-})
+});
