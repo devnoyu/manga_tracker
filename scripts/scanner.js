@@ -16,7 +16,6 @@ function parseMangaTitleChapter(input, hostname = "") {
     // Remove leading chapter indexes (MangaDex-style: "1 | Chapter 4")
     text = text.replace(/^\s*\d+\s*\|\s*/, "");
     
-    // Remove generic reading suffixes
     text = text.replace(
         /\s*[-|·]\s*(?:read online|read manga online|online reader)\s*$/i,
         ""
@@ -107,7 +106,7 @@ function parseMangaTitleChapter(input, hostname = "") {
     if (window.prev_url && window.prev_url == url) return
     window.prev_url = url;
     const doc_title = document.title
-    const titleChapter = parseMangaTitleChapter(doc_title)
+    const titleChapter = parseMangaTitleChapter(doc_title, url)
     if (!titleChapter["chapter"] || titleChapter["chapter"] == "") return
 
     // Send extracted data to the service worker.
