@@ -23,23 +23,29 @@ document.addEventListener("DOMContentLoaded", () => {
             mangaItem.classList.add("manga-item");
             mangaItem.target = "_blank";
             mangaItem.rel = "noopener noreferrer";
-
+            
             const deleteModeBtn = document.getElementById("deleteModeBtn");
             let deleteMode = false;
             const externalIconPath = "res/icons/external-link-svgrepo-com.svg";
             const deleteIconPath = "res/icons/delete-trash-svgrepo-com.svg";
-
+            
             // Toggle between normal and delete mode.
             if (deleteModeBtn) {
                 deleteModeBtn.addEventListener("click", () => {
                     deleteMode = !deleteMode;
-
-                    // Update all manga item icons.
+                    deleteModeBtn.classList.toggle("active", deleteMode);
+                    const buttonText = deleteModeBtn.querySelector(".delete-btn-text");
+                    
+                    if (buttonText) {
+                        buttonText.textContent = deleteMode
+                        ? "Exit Delete"
+                        : "Enable Delete";
+                    }
+                    
                     mangaList.querySelectorAll(".manga-arrow").forEach((arrow) => {
                         arrow.src = chrome.runtime.getURL(
                             deleteMode ? deleteIconPath : externalIconPath
                         );
-
                         arrow.alt = deleteMode ? "Delete manga" : "Open manga";
                     });
                 });
@@ -127,10 +133,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 titleRow,
                 metadata
             );
-
+            
             mangaItem.addEventListener("click", async (event) => {
                 if (!deleteMode) return;
-
+                
                 event.preventDefault();
                 try {
                     const response = await chrome.runtime.sendMessage({
@@ -172,7 +178,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const toggleScanBtn = document.getElementById("scanBtnToggle");
     const STORAGE_KEY = "mangaTrackerAutoScanOn";
     if (!toggleScanBtn) return;
-
+    
     try {
         const result = await chrome.storage.local.get({
             [STORAGE_KEY]: true
@@ -183,7 +189,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.error("Failed to load Auto Scan:", error);
         return;
     }
-
+    
     // Listen for changes
     toggleScanBtn.addEventListener("change", async () => {
         const newState = toggleScanBtn.checked;

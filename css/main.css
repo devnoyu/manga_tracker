@@ -5,7 +5,9 @@
   --black: #000000;
   --dark-purple: #100E16;
   --grey: #312B3C;
-
+  --red: #b3404a;
+  --light-red: #f4b2b0;
+  
   color-scheme: light dark;
   --bg: light-dark(#ffffff, var(--dark-purple));
   --text: light-dark(var(--dark-purple), #f5f5f5);
@@ -22,7 +24,6 @@
 
 html, body {
   width: 400px;
-  height: 500px;
   margin: 0;
   padding: 0;
   background-color: var(--bg);
@@ -35,18 +36,22 @@ html, body {
 } 
   
 .header-content {
-    justify-content: space-between;
-    height: 10vh;
-    padding: 5px;
-    /* background-color: #000000; */
+  justify-content: space-between;
+  height: 10vh;
+  padding: 5px;
+  padding-bottom: 10px;
+}
+
+.header-right {
+  margin-top: 4px;
 }
 
 .open_book {
-    background-color: var(--purple);
-    margin-left: 0px;
-    margin-right: 0px;
-    height: 45px;
-    width: 45px;
+  background-color: var(--purple);
+  margin-left: 0px;
+  margin-right: 0px;
+  height: 45px;
+  width: 45px;
 }
 
 .header-text h2{
@@ -60,66 +65,125 @@ MANGA LIST
 ====================================================
 */
 .manga-list {
-    display: flex;
-    flex-direction: column;
+  display: flex;
+  flex-direction: column;
 }
 
 .manga-item {
-    padding: 12px;
-    background: var(--bg);
+  padding: 12px;
+  background: var(--bg);
 }
 
 .manga-item h3 {
-    margin: 0 0 8px;
+  margin: 0 0 8px;
 }
 
 .manga-item p {
-    margin: 4px 0;
-    font-size: 14px;
+  margin: 4px 0;
+  font-size: 14px;
 }
 
 .manga-title-row {
-    display: flex;
-    align-items: baseline;
-    width: 100%;
-    min-width: 0;
-    gap: 5px;
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  min-width: 0;
+  gap: 5px;
 }
 
 .manga-title {
-    flex: 0 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .manga-chapter {
-    flex: 0 0 auto;
-    white-space: nowrap;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .manga-metadata {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    gap: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
 }
 
 .manga-metadata span {
-    font-size: 14px;
+  font-size: 14px;
 }
 
 .manga-item {
-    display: block;
-    color: inherit;
-    text-decoration: none;
-    cursor: pointer;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .manga-item:hover {
-    background: rgba(128, 128, 128, 0.1);
+  background: rgba(128, 128, 128, 0.1);
+}
+
+/*
+====================================================
+DELETE MODE BUTTON
+====================================================
+*/
+
+.deleteModeBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  min-width: 118px;
+  padding: 7px 14px;
+  
+  background-color: transparent;
+  color: var(--red);
+  
+  border: 1px solid var(--red);
+  border-radius: 8px;
+  
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  
+  cursor: pointer;
+  transition:
+  background-color 0.2s ease,
+  color 0.2s ease,
+  border-color 0.2s ease,
+  transform 0.15s ease;
+}
+
+.deleteModeBtn:hover {
+  background-color: var(--red);
+  color: #ffffff;
+}
+
+.deleteModeBtn:active {
+  transform: scale(0.96);
+}
+
+/* Active delete mode */
+.deleteModeBtn.active {
+  background-color: var(--red);
+  color: #ffffff;
+  border-color: var(--red);
+}
+
+.deleteModeBtn.active:hover {
+  background-color: #922e37;
+  border-color: #922e37;
+}
+
+/* Keyboard accessibility */
+.deleteModeBtn:focus-visible {
+  outline: 2px solid var(--light-red);
+  outline-offset: 3px;
 }
 
 /* 
@@ -153,18 +217,18 @@ COLORS
 }
 
 /*
-
+====================================================
 ICONS
-
+====================================================
 */
 
 .manga-arrow {
-    flex: 0 0 auto;
-    width: 18px;
-    height: 18px;
-    margin-left: auto;
-    object-fit: contain;
-    transition: transform 0.2s ease;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  object-fit: contain;
+  transition: transform 0.2s ease;
 }
 
 .manga-item:hover .manga-arrow {
