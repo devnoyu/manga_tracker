@@ -1,9 +1,6 @@
 function parseMangaTitleChapter(input, hostname = "") {
     let text = input.trim();
-    
-    if (!text) {
-        return { title: "", chapter: null };
-    }
+    if (!text) return { title: "", chapter: null };
     
     // Normalize hostname / domain if supplied
     let siteName = hostname
@@ -15,7 +12,6 @@ function parseMangaTitleChapter(input, hostname = "") {
     
     // Remove leading chapter indexes (MangaDex-style: "1 | Chapter 4")
     text = text.replace(/^\s*\d+\s*\|\s*/, "");
-    
     text = text.replace(
         /\s*[-|·]\s*(?:read online|read manga online|online reader)\s*$/i,
         ""
@@ -57,12 +53,10 @@ function parseMangaTitleChapter(input, hostname = "") {
     
     for (const site of siteNames) {
         const escaped = site.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        
         const suffixRegex = new RegExp(
             `\\s*[-|·]\\s*${escaped}\\s*$`,
             "i"
         );
-        
         text = text.replace(suffixRegex, "").trim();
     }
     
@@ -88,7 +82,6 @@ function parseMangaTitleChapter(input, hostname = "") {
     .trim();
     
     let title;
-    
     if (beforeChapter) { // Format: Manga Title - Chapter 12
         title = beforeChapter;
     } else { // Format: Chapter 12 - Manga Title
@@ -97,7 +90,7 @@ function parseMangaTitleChapter(input, hostname = "") {
     
     return {
         title: title.trim(),
-        chapter
+        chapter: chapter
     };
 }
 
