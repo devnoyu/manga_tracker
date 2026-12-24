@@ -14,6 +14,6 @@ export async function saveMangaRecord(record) {
             };  
         }
     }
-    manga = manga.sort((mA, mB) => mB["lastVisited"] - mA["lastVisited"])
+    manga.sort((mA, mB) => mB["lastVisited"] - mA["lastVisited"])
     await chrome.storage.local.set({ manga: manga });
 }
