@@ -82,6 +82,22 @@ async function scanTab(tabId) {
     }
 }
 
+// Scan the currently active tab.
+async function scanActiveTab() {
+    try {
+        const [tab] = await chrome.tabs.query({
+            active: true,
+            lastFocusedWindow: true
+        });
+
+        if (!tab || !tab.id || !tab.url) return;
+        currTabId = tab.id
+        await scanTab(tab.id);
+    } catch (error) {
+        console.warn("[Manga Tracker] Active tab scan failed:", error);
+    }
+}
+
 /**
  * 
  * 
@@ -89,28 +105,22 @@ async function scanTab(tabId) {
  * 
  */
 chrome.runtime.onStartup.addListener(async () => {
-    const tabs = await chrome.tabs.query({
-        active: true,
-        lastFocusedWindow: true
-    });
-
+    scanActiveTab()
     await chrome.storage.local.set({ mangaTrackerAutoScanOn: true })
         .catch(err => console.log("Manga Tracker: Auto Scan toggle setting issue", err));
-
-    if (tabs.length > 0) {
-        scanTab(tabs[0].id);
-        currTabId = tabs[0].id
-    }
 });
 
 chrome.tabs.onActivated.addListener(({ tabId }) => {
-    scanTab(tabId);
     currTabId = tabId
+    scanTab(tabId);
 });
 
+chrome.runtime.onInstalled.addListener(() => {
+    scanActiveTab();
+})
+
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-    if (changeInfo.status == "complete") {
-        scanTab(tabId);
-        currTabId = tabId
-    }
+    if (changeInfo.status != "complete") return
+    currTabId = tabId
+    scanTab(tabId);
 });
