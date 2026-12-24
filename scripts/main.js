@@ -2,7 +2,47 @@
 document.addEventListener("DOMContentLoaded", () => {
     const mangaList = document.getElementById("manga-list");
     if (!mangaList) return;
+
+    const deleteModeBtn = document.getElementById("deleteModeBtn");
+    const externalIconPath = "res/icons/external-link-svgrepo-com.svg";
+    const deleteIconPath = "res/icons/delete-trash-svgrepo-com.svg";   
     
+    function updateDeleteModeUI() {
+        deleteModeBtn.classList.toggle("active", deleteMode);
+        const buttonText = deleteModeBtn.querySelector(".delete-btn-text");
+
+        if (buttonText) {
+            buttonText.textContent = deleteMode
+                ? "Exit Delete Mode"
+                : "Enable Delete Mode";
+        }
+
+        mangaList.querySelectorAll(".manga-arrow").forEach((arrow) => {
+            arrow.src = chrome.runtime.getURL(
+                deleteMode ? deleteIconPath : externalIconPath
+            );
+
+            arrow.alt = deleteMode ? "Delete manga" : "Open manga";
+        });
+    }
+
+    async function loadDeleteMode() {
+        const result = await chrome.storage.local.get("deleteMode");
+        deleteMode = result.deleteMode ?? false;
+        updateDeleteModeUI();
+    }
+
+                if (deleteModeBtn) {
+                deleteModeBtn.addEventListener("click", async () => {
+                    deleteMode = !deleteMode;
+
+                    await chrome.storage.local.set({
+                        deleteMode: deleteMode
+                    });
+                    updateDeleteModeUI();
+                });
+            }
+
     // Create and display the manga list.
     function updateMangaList(manga) {
         mangaList.replaceChildren();
@@ -23,33 +63,8 @@ document.addEventListener("DOMContentLoaded", () => {
             mangaItem.classList.add("manga-item");
             mangaItem.target = "_blank";
             mangaItem.rel = "noopener noreferrer";
-            
-            const deleteModeBtn = document.getElementById("deleteModeBtn");
-            let deleteMode = false;
-            const externalIconPath = "res/icons/external-link-svgrepo-com.svg";
-            const deleteIconPath = "res/icons/delete-trash-svgrepo-com.svg";
-            
-            // Toggle between normal and delete mode.
-            if (deleteModeBtn) {
-                deleteModeBtn.addEventListener("click", () => {
-                    deleteMode = !deleteMode;
-                    deleteModeBtn.classList.toggle("active", deleteMode);
-                    const buttonText = deleteModeBtn.querySelector(".delete-btn-text");
-                    
-                    if (buttonText) {
-                        buttonText.textContent = deleteMode
-                        ? "Exit Delete"
-                        : "Enable Delete";
-                    }
-                    
-                    mangaList.querySelectorAll(".manga-arrow").forEach((arrow) => {
-                        arrow.src = chrome.runtime.getURL(
-                            deleteMode ? deleteIconPath : externalIconPath
-                        );
-                        arrow.alt = deleteMode ? "Delete manga" : "Open manga";
-                    });
-                });
-            }
+                     
+            let deleteMode = loadDeleteMode();;
             
             // Only allow valid HTTP/HTTPS manga URLs.
             try {
@@ -143,7 +158,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         type: "MANGA_TRACKER_DELETE_MANGA",
                         deleteMangaTitle: record.title
                     });
-                    console.log("[Manga Tracker] Delete response:", response);
                 } catch (error) {
                     console.error("[Manga Tracker] Failed to send delete message:", error);
                 }
@@ -184,7 +198,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             [STORAGE_KEY]: true
         });
         toggleScanBtn.checked = result[STORAGE_KEY];
-        console.log("Auto Scan loaded:", toggleScanBtn.checked);
     } catch (error) {
         console.error("Failed to load Auto Scan:", error);
         return;
@@ -194,11 +207,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     toggleScanBtn.addEventListener("change", async () => {
         const newState = toggleScanBtn.checked;
         try {
-            // Save the actual checkbox state
             await chrome.storage.local.set({
                 [STORAGE_KEY]: newState
             });
-            console.log("Auto Scan saved:", newState);
             try {
                 await chrome.runtime.sendMessage({
                     type: "MANGA_TRACKER_TOGGLE_AUTO_SCAN",
