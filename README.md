@@ -14,6 +14,7 @@ every read manga is a database update), <br/>2. Creating a webpage that will sup
 - <s> Make toggle auto-tracking work </s>
 - <s> Store data local to each device </s>
 - Store data in sync for each profile
+- <s> Delete Manga Records </s>
 
 ## Storage
 Local/Device Storage data is stored as below

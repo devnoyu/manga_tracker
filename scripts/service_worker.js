@@ -2,6 +2,7 @@ import { saveMangaRecord } from './store_manga.js'
 
 var currTabId;
 
+// Creates Record and Saves record (save func from store_manga.js)
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.type !== "MANGA_TRACKER_DOM_RESULT") return;
 
@@ -44,12 +45,29 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
 });
 
+// Listener to sacn current tab
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.type == "MANGA_TRACKER_RUN_SCAN") {
         scanTab(currTabId)
     }
+    return true
 })
 
+chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
+    if (message.type == "MANGA_TRACKER_DELETE_MANGA") {
+        const mangaTitleToDelete = message.deleteMangaTitle
+        const { manga } = await chrome.storage.local.get("manga");
+        const updatedManga = manga.filter((m) => m.title != mangaTitleToDelete)
+        await chrome.storage.local.set({ manga: updatedManga });
+        sendResponse({
+            success: true,
+            deleted: manga.length - updatedManga.length
+        });
+    }
+    return true
+})
+
+// Scans current tab by executing scanner.js if autoScanner is on & tabId exists.
 async function scanTab(tabId) {
     try {
         const { mangaTrackerAutoScanOn } = await chrome.storage.local.get(['mangaTrackerAutoScanOn']);
@@ -70,7 +88,6 @@ async function scanTab(tabId) {
  * CHROME LISTENERS FOR WHEN BROWSER CHANGES / UPDATES / ETC
  * 
  */
-
 chrome.runtime.onStartup.addListener(async () => {
     const tabs = await chrome.tabs.query({
         active: true,

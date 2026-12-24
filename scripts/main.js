@@ -23,6 +23,27 @@ document.addEventListener("DOMContentLoaded", () => {
             mangaItem.classList.add("manga-item");
             mangaItem.target = "_blank";
             mangaItem.rel = "noopener noreferrer";
+
+            const deleteModeBtn = document.getElementById("deleteModeBtn");
+            let deleteMode = false;
+            const externalIconPath = "res/icons/external-link-svgrepo-com.svg";
+            const deleteIconPath = "res/icons/delete-trash-svgrepo-com.svg";
+
+            // Toggle between normal and delete mode.
+            if (deleteModeBtn) {
+                deleteModeBtn.addEventListener("click", () => {
+                    deleteMode = !deleteMode;
+
+                    // Update all manga item icons.
+                    mangaList.querySelectorAll(".manga-arrow").forEach((arrow) => {
+                        arrow.src = chrome.runtime.getURL(
+                            deleteMode ? deleteIconPath : externalIconPath
+                        );
+
+                        arrow.alt = deleteMode ? "Delete manga" : "Open manga";
+                    });
+                });
+            }
             
             // Only allow valid HTTP/HTTPS manga URLs.
             try {
@@ -59,8 +80,10 @@ document.addEventListener("DOMContentLoaded", () => {
             // Arrow at the far right.
             const arrow = document.createElement("img");
             arrow.classList.add("manga-arrow");
-            arrow.src = chrome.runtime.getURL("res/icons/external-link-svgrepo-com.svg");
-            arrow.alt = "Open manga";
+            arrow.src = chrome.runtime.getURL(
+                deleteMode ? deleteIconPath : externalIconPath
+            );
+            arrow.alt = deleteMode ? "Delete manga" : "Open manga";
             
             titleRow.append(title, chapter, arrow);
             
@@ -104,6 +127,21 @@ document.addEventListener("DOMContentLoaded", () => {
                 titleRow,
                 metadata
             );
+
+            mangaItem.addEventListener("click", async (event) => {
+                if (!deleteMode) return;
+
+                event.preventDefault();
+                try {
+                    const response = await chrome.runtime.sendMessage({
+                        type: "MANGA_TRACKER_DELETE_MANGA",
+                        deleteMangaTitle: record.title
+                    });
+                    console.log("[Manga Tracker] Delete response:", response);
+                } catch (error) {
+                    console.error("[Manga Tracker] Failed to send delete message:", error);
+                }
+            });
             
             mangaList.appendChild(mangaItem);
         });
